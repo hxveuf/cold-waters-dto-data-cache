@@ -545,9 +545,27 @@ namespace ColdWatersDtoDataCache
                 return true;
             }
 
-            coroutines.Clear();
+            // 只保留 "Missions"（ReadBriefingData）：它写 missionmanager.briefing* 等字段，
+            // 不在 Database 内、DTO 快照不覆盖，跳过会让任务简报参数停在场景默认值。
+            // 其余协程要么被 DTO 快照覆盖（Sensors/Weapon/Vessels/Aircraft/Systems），
+            // 要么只是校验/初始化（Initialising/Pre-Launch Check），跳过是安全的。
+            // aircraft/subsystems 若保留会重建数据库数组、覆盖 DTO 快照，故必须跳过。
+            string skipKeys = "|Sensors|Weapon File|Aircraft|Systems|Vessels|Pre-Launch Check|Initialising|";
+            var toRemove = new System.Collections.Generic.List<string>();
+            foreach (string k in coroutines.Keys)
+            {
+                if (skipKeys.IndexOf("|" + k + "|", System.StringComparison.Ordinal) >= 0)
+                {
+                    toRemove.Add(k);
+                }
+            }
+            foreach (string k in toRemove)
+            {
+                coroutines.Remove(k);
+            }
             coroutines.Add("DTO Restore", DtoCache.RestoreEnumerator());
-            DtoDataCache.PluginLogger?.LogInfo("DTO restore coroutine injected");
+            DtoDataCache.PluginLogger?.LogInfo(
+                "DTO restore injected; kept " + coroutines.Count + " native coroutine(s) (Missions)");
             return true;
         }
 
