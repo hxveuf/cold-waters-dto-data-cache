@@ -15,9 +15,6 @@
 
 - 首次加载时，`Patch_LoadScreen.Postfix` 包装加载协程，在结束时通过反射把 `Database` 的 9 个数据字段（舰艇、武器、深弹、声呐、飞机、对抗措施、子系统、雷达、空投声呐 buoy ID）快照成纯 DTO 容器。
 - 后续重载时，`Patch_LoadScreen.Prefix` 清空加载协程字典，注入单个 `DTO Restore` 协程，从快照重建数据表。
-- 解析阶段的两处副作用也一并处理：
-  - `countermeasureObject` / `depthChargeObject` 的场景实例（共 49 个）在捕获时移入 `DontDestroyOnLoad` 根节点，引用得以跨场景存活。
-  - `SensorManager.wakeBubbleId` 和 `knuckleID` 是 `ReadWeaponData()` 的副作用，而 DTO 恢复会跳过该协程，因此这两个 ID 被单独快照并恢复。缺少这一步时，尾流气泡会退回 0 号武器 `WP Noisemaker`（投放间隔 0、寿命 120），每秒生成数百个标记并导致 CPU 飙升。
 
 ## 安装
 
