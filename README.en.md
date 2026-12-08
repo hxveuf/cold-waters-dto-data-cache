@@ -15,9 +15,6 @@ A BepInEx plugin for **Cold Waters** that cuts the main-menu reload from ~6.8s t
 
 - On the first load, `Patch_LoadScreen.Postfix` wraps the load coroutine and snapshots the 9 data fields of `Database` (ships, weapons, depth charges, sonar, aircraft, countermeasures, subsystems, radar, aerial sonobuoy ID) into plain DTO containers via reflection.
 - On subsequent reloads, `Patch_LoadScreen.Prefix` clears the load coroutine dictionary and injects a single `DTO Restore` coroutine that rebuilds the arrays from the snapshot.
-- Two side effects that are set during parsing are also handled:
-  - `countermeasureObject` / `depthChargeObject` scene instances (49 objects) are moved under a `DontDestroyOnLoad` root on capture, so their references survive scene reloads.
-  - `SensorManager.wakeBubbleId` and `knuckleID` are set as side effects of `ReadWeaponData()`. DTO restore skips that coroutine, so both IDs are snapshotted and restored explicitly. Without this, wake bubbles fall back to weapon 0 (`WP Noisemaker`, drop interval 0, lifetime 120), spawning hundreds of markers per second and spiking CPU.
 
 ## Install
 
