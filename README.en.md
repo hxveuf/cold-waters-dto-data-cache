@@ -2,7 +2,7 @@
 
 [中文](README.md)
 
-A BepInEx plugin for **Cold Waters** that cuts the main-menu reload from ~6.8s to ~0.58s (~12x) by snapshotting parsed game data into DTOs instead of re-parsing thousands of text lines on every scene reload.
+A BepInEx plugin for **Cold Waters** that cuts the main-menu reload from ~6.8s to ~0.58s (Epic Mod ~12x) by snapshotting parsed game data into DTOs instead of re-parsing thousands of text lines on every scene reload.
 
 ## Measured result
 
